@@ -1,6 +1,7 @@
 package baseNoStates.areas;
 
 import baseNoStates.visitor.Visitor;
+import org.json.JSONObject;
 
 // composite pattern, an Area is an abstract class, that can represent a space, or a partition, that
 // is a group of areas, we can see, that this allows us to represent the building and their
@@ -20,4 +21,5 @@ public abstract class Area {
   public String getId() {
     return areaId;
   }
+  public abstract JSONObject toJson(int depth);
 }
