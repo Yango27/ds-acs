@@ -10,6 +10,9 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -136,6 +139,12 @@ public class WebServer {
         case "get_children":
           request = makeRequestChildren(tokens);
           break;
+        case "get_doors": // get_doors?<areaId>, see RequestDoors
+          request = new RequestDoors(tokens[1]);
+          break;
+        case "get_tree": // get_tree?<areaId>, the whole tree below the area (search of the UI)
+          request = new RequestChildren(tokens[1], Integer.MAX_VALUE);
+          break;
         default:
           // just in case we change the user interface or the simulator
           assert false : "unknown request " + tokens[0];
@@ -163,7 +172,12 @@ public class WebServer {
       String action = tokens[4];
       LocalDateTime dateTime = LocalDateTime.parse(tokens[6], formatter);
       String areaId = tokens[8];
-      return new RequestArea(credential, action, dateTime, areaId);
+      // optional: &doors=D3,D5 to act only on some doors of the area, if not on all of them
+      Set<String> selectedDoors = null;
+      if ("doors".equals(tokens[9]) && tokens[10] != null) {
+        selectedDoors = new HashSet<>(Arrays.asList(tokens[10].split(",")));
+      }
+      return new RequestArea(credential, action, dateTime, areaId, selectedDoors);
     }
 
     private String makeHeaderAnswer() {

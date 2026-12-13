@@ -9,11 +9,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // RequestReader is used when the objective of the request is a single door
 // when we call the process method, it will see first if it's authorized
 // then it will pass the arguments to the door to process the request
 public class RequestReader implements Request {
+  private static final Logger logger = LoggerFactory.getLogger(RequestReader.class);
   private final String credential; // who
   private final String action; // what
   private final LocalDateTime now; // when
@@ -23,6 +26,10 @@ public class RequestReader implements Request {
   private final ArrayList<String> reasons; // why not authorized
   private String doorStateName;
   private boolean doorClosed;
+  // why the door couldn't do the action because of its state (propped, not closed...),
+  // null if it was done. Different from reasons, that are about authorization
+  private String actionError;
+  private String actionErrorLevel; // "serious" or "minor", null if it was done
 
   public RequestReader(String credential, String action, LocalDateTime now, String doorId) {
     this.credential = credential;
@@ -42,6 +49,11 @@ public class RequestReader implements Request {
 
   public boolean isAuthorized() {
     return authorized;
+  }
+
+  public void setActionError(String actionError, String actionErrorLevel) {
+    this.actionError = actionError;
+    this.actionErrorLevel = actionErrorLevel;
   }
 
   public void addReason(String reason) {
@@ -70,6 +82,10 @@ public class RequestReader implements Request {
         + authorized
         + ", reasons="
         + reasons
+        + ", actionError="
+        + actionError
+        + ", actionErrorLevel="
+        + actionErrorLevel
         + "}";
   }
 
@@ -81,6 +97,11 @@ public class RequestReader implements Request {
     json.put("closed", doorClosed);
     json.put("state", doorStateName);
     json.put("reasons", new JSONArray(reasons));
+    // done = authorized and the door could do it. If not done, the reason is in
+    // reasons (not authorized) or in actionError (not possible in the current door state)
+    json.put("done", authorized && actionError == null);
+    json.put("actionError", actionError == null ? JSONObject.NULL : actionError);
+    json.put("actionErrorLevel", actionErrorLevel == null ? JSONObject.NULL : actionErrorLevel);
     return json;
   }
 
@@ -106,6 +127,7 @@ public class RequestReader implements Request {
     if (user == null) {
       authorized = false;
       addReason("user doesn't exists");
+      logger.warn("Unknown credential {}", credential);
     } else {
       userName = user.getName();
       DirectoryUsers directoryUsers = DirectoryUsers.getInstance();
@@ -135,6 +157,8 @@ public class RequestReader implements Request {
         reasons.add(new String("Action is not Valid"));
       }
       authorized = timeValid && areaValid && actionValid;
+      logger.debug("User {} {} door {} at {}: authorized {}, reasons {}",
+          userName, action, door.getId(), now, authorized, reasons);
     }
   }
 }

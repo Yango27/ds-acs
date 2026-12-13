@@ -28,20 +28,24 @@ public class Propped extends DoorState {
   @Override
   public void lock() {
     logger.warn("Can't lock door {} because it's propped", super.door.getId());
+    refuse("Door is propped");
   }
 
   @Override
   public void open() {
     logger.warn("Can't open door {} because it's propped", super.door.getId());
+    refuse("Door is propped");
   }
 
   @Override
   public void unlock() {
     logger.warn("Can't unlock door {} because it's propped", super.door.getId());
+    refuse("Door is propped");
   }
 
   @Override
   public void unlockShortly() {
     logger.warn("Can't shortly unlock door {} because it's propped", super.door.getId());
+    refuse("Door is propped");
   }
 }

@@ -7,6 +7,7 @@ import baseNoStates.areas.Area;
 import baseNoStates.visitor.GetDoorsGivingAccess;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -21,9 +22,18 @@ public class RequestArea implements Request {
   private final String areaId;
   private final LocalDateTime now;
   private ArrayList<RequestReader> requests = new ArrayList<>();
+  // ids of the doors of the area to act on, null to act on all of them. The user interface
+  // lets the user leave out some doors of the area
+  private final Set<String> selectedDoors;
   private static final Logger logger = LoggerFactory.getLogger(RequestArea.class);
 
   public RequestArea(String credential, String action, LocalDateTime now, String areaId) {
+    this(credential, action, now, areaId, null); // all the doors of the area
+  }
+
+  public RequestArea(String credential, String action, LocalDateTime now, String areaId,
+                     Set<String> selectedDoors) {
+    this.selectedDoors = selectedDoors;
     this.credential = credential;
     this.areaId = areaId;
     assert action.equals(Actions.LOCK) || action.equals(Actions.UNLOCK)
@@ -67,6 +77,8 @@ public class RequestArea implements Request {
         + now
         + ", areaId="
         + areaId
+        + ", selectedDoors="
+        + (selectedDoors == null ? "all" : selectedDoors)
         + ", requestsDoors="
         + requestsDoorsStr
         + "}";
@@ -93,6 +105,9 @@ public class RequestArea implements Request {
       area.acceptVisitor(visitor);
       Door[] doors = visitor.getResultDoors();
       for (Door door : doors) {
+        if (selectedDoors != null && !selectedDoors.contains(door.getId())) {
+          continue; // left out by the user
+        }
         RequestReader requestReader = new RequestReader(credential, action, now, door.getId());
         requestReader.process();
         // after process() the area request contains the answer as the answer

@@ -24,6 +24,7 @@ public class Unlocked extends DoorState {
       logger.info("Door {} closed!", super.door.getId());
     } else {
       logger.warn("Can't close door {} because it's already closed", super.door.getId());
+      refuseMinor("Door is already closed");
     }
   }
 
@@ -33,7 +34,8 @@ public class Unlocked extends DoorState {
       logger.info("Door {} locked!", super.door.getId());
       super.door.setState(new Locked(super.door));
     } else {
-      logger.warn("Door {}can't be locked, it's not closed!", super.door.getId());
+      logger.warn("Door {} can't be locked, it's not closed!", super.door.getId());
+      refuse("Door is not closed");
     }
   }
 
@@ -44,17 +46,20 @@ public class Unlocked extends DoorState {
       super.door.setClosed(false);
     } else {
       logger.warn("Can't open door {} because it's already opened", super.door.getId());
+      refuseMinor("Door is already open");
     }
   }
 
   @Override
   public void unlock() {
     logger.warn("Can't unlock door {} because it's already unlocked", super.door.getId());
+    refuseMinor("Door is already unlocked");
   }
 
   @Override
   public void unlockShortly() {
     logger.warn(
         "Can't shortly unlock the door {} because it's already unlocked", super.door.getId());
+    refuseMinor("Door is already unlocked");
   }
 }

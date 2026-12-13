@@ -27,16 +27,19 @@ public class Locked extends DoorState implements Observer {
   @Override
   public void close() {
     logger.warn("Can't close door {} because it's already closed", super.door.getId());
+    refuseMinor("Door is already closed");
   }
 
   @Override
   public void lock() {
     logger.warn("Can't lock door {} because it's already locked", super.door.getId());
+    refuseMinor("Door is already locked");
   }
 
   @Override
   public void open() {
     logger.warn("Can't open door {} because it's locked", super.door.getId());
+    refuse("Door is locked");
   }
 
   @Override
@@ -51,11 +54,14 @@ public class Locked extends DoorState implements Observer {
   public void unlockShortly() {
     logger.info("Door {} shortly unlocked!", super.door.getId());
     super.door.setState(new Shortly_Unlocked(super.door));
+    // set the time when the timer starts from, to now (so, from now on, it counts to 10).
+    // It MUST be set before addObserver: the clock runs in another thread and can call update()
+    // right after addObserver, and with startDate still null update() threw a
+    // NullPointerException that stopped the clock forever
+    startDate = LocalDateTime.now();
     Clock clock = Clock.getInstance();
     // add this object to observers, so clock notifies us about the time
     clock.addObserver(this);
-    // set the time when the timer starts from, to now (so, from now on, it counts to 10)
-    startDate = LocalDateTime.now();
   }
 
   // update method, used when the observable notifies it, it defines what a Locked door, which is an

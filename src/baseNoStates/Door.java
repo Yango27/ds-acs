@@ -1,5 +1,6 @@
 package baseNoStates;
 
+import baseNoStates.areas.Area;
 import baseNoStates.doorstates.DoorState;
 import baseNoStates.doorstates.Unlocked;
 import baseNoStates.requests.RequestReader;
@@ -13,6 +14,12 @@ public class Door {
   private final String id;
   private boolean closed; // physically
   private DoorState doorState;
+  private String actionError; // why the last action couldn't be done, null if it was done
+  private String actionErrorLevel; // DoorState.SERIOUS or DoorState.MINOR, null if it was done
+  // the two areas that the door connects, set by DirectoryAreas once the areas exist. They are
+  // only used to tell the user interface where the door is ("exterior <-> parking")
+  private Area fromArea;
+  private Area toArea;
   private static final Logger logger = LoggerFactory.getLogger(Door.class);
 
   public Door(String id) {
@@ -27,7 +34,10 @@ public class Door {
     // its state, and if it's closed or open
     if (request.isAuthorized()) {
       String action = request.getAction();
+      actionError = null; // reset, the state will set them if it can't do the action
+      actionErrorLevel = null;
       doAction(action);
+      request.setActionError(actionError, actionErrorLevel); // null if the action was done
       logger.info("Authorized");
     } else {
       logger.warn("Not authorized");
@@ -57,6 +67,25 @@ public class Door {
         assert false : "Unknown action " + action;
         System.exit(-1);
     }
+  }
+
+  // used by the door states (DoorState.refuse / refuseMinor) when they can't do an action
+  public void setActionError(String actionError, String actionErrorLevel) {
+    this.actionError = actionError;
+    this.actionErrorLevel = actionErrorLevel;
+  }
+
+  public void setFromTo(Area fromArea, Area toArea) {
+    this.fromArea = fromArea;
+    this.toArea = toArea;
+  }
+
+  public Area getFromArea() {
+    return fromArea;
+  }
+
+  public Area getToArea() {
+    return toArea;
   }
 
   public void setState(DoorState doorState) {
@@ -97,6 +126,10 @@ public class Door {
     json.put("id", id);
     json.put("state", getStateName());
     json.put("closed", closed);
+    if (fromArea != null && toArea != null) {
+      json.put("from", fromArea.getId());
+      json.put("to", toArea.getId());
+    }
     return json;
   }
 }

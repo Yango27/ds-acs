@@ -5,10 +5,13 @@ import baseNoStates.Door;
 import java.util.ArrayList;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // RequestRefresh is used for refreshing the front-end with the actual back-end
 // basically, it will help to update the web with the actual states of the building
 public class RequestRefresh implements Request {
+  private static final Logger logger = LoggerFactory.getLogger(RequestRefresh.class);
   private final ArrayList<JSONObject> jsonsDoors = new ArrayList<>();
 
   @Override
@@ -35,5 +38,6 @@ public class RequestRefresh implements Request {
     for (Door door : directoryDoors.getAllDoors()) {
       jsonsDoors.add(door.toJson());
     }
+    logger.debug("Refresh: state of {} doors", jsonsDoors.size());
   }
 }

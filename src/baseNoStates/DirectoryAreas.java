@@ -64,6 +64,17 @@ public final class DirectoryAreas {
     rootArea =
         new Partition(
             new Partition[] {basement, groundFloor, floor1, stairs, exterior}, "building");
+
+    // the two areas that each door connects (from, to), the user interface shows them
+    d1.setFromTo(exterior, parking);
+    d2.setFromTo(stairs, parking);
+    d3.setFromTo(exterior, hall);
+    d4.setFromTo(stairs, hall);
+    d5.setFromTo(hall, room1);
+    d6.setFromTo(hall, room2);
+    d7.setFromTo(stairs, corridor);
+    d8.setFromTo(corridor, room3);
+    d9.setFromTo(corridor, it);
   }
 
   public Area findAreaById(String id) {

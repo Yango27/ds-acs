@@ -44,10 +44,17 @@ public class Clock extends Observable {
   }
 
   // notifies every observer, note that we do a copy of the array, in case it is changed when we are
-  // iterating over it
+  // iterating over it (Locked.update removes itself from the observers)
+  // Each observer in its own try: if one throws an exception, the others are still notified and,
+  // above all, the clock keeps running (a java.util.Timer whose task throws an exception is
+  // cancelled forever, and no door would leave the unlocked_shortly state anymore)
   public void notifyObservers() {
     for (Observer observer : new ArrayList<>(super.observers)) {
-      observer.update(date);
+      try {
+        observer.update(date);
+      } catch (RuntimeException e) {
+        logger.error("Observer {} failed, the clock keeps running", observer, e);
+      }
     }
   }
 

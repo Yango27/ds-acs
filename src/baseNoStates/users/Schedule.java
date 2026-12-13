@@ -4,9 +4,12 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // Schedule class
 public class Schedule {
+  private static final Logger logger = LoggerFactory.getLogger(Schedule.class);
   private DayOfWeek[] validDays; // stores days of the week for a valid req
   private LocalTime startHour; // stores the starting hour for a valid req
   private LocalTime endHour; // same... but with ending time
@@ -54,6 +57,8 @@ public class Schedule {
       }
     }
 
+    logger.debug("Schedule at {}: valid date {}, hour {}, weekday {}",
+        now, validDate, validHour, validWeekDay);
     return validDate && validHour && validWeekDay;
   }
 }

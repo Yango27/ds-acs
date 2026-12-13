@@ -5,11 +5,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // an UserGroup groups the users by their access level of the building
 // it stores the users, their valid actions, the hours and days when they can do this actions
 // and the doors that they can manipulate
 public class UserGroup {
+  private static final Logger logger = LoggerFactory.getLogger(UserGroup.class);
   private ArrayList<User> users; // stores all the users in this UserGroup
   private String[] validActions; // stores all the permitted actions by this group
   private String[] validDoors; // stores valid doors
@@ -45,6 +48,7 @@ public class UserGroup {
         return true;
       }
     }
+    logger.debug("Action {} not allowed for this group", action);
     return false;
   }
 
@@ -59,6 +63,7 @@ public class UserGroup {
         return true;
       }
     }
+    logger.debug("Door {} not allowed for this group", doorId);
     return false;
   }
 

@@ -21,6 +21,8 @@
     <!--
     <logger name="baseNoStates" level="DEBUG"/>
     <logger name="baseNoStates.visitor" level="OFF"/>
+    <logger name="baseNoStates.requests.RequestChildren" level="OFF"/>
+    <logger name="baseNoStates.requests.RequestDoors" level="OFF"/>
     -->
 
     <!-- Milestone 2 -->
@@ -28,6 +30,19 @@
     <logger name="baseNoStates" level="OFF"/>
     <logger name="baseNoStates.visitor" level="DEBUG"/>
     <logger name="baseNoStates.clock_observers.Clock" level="DEBUG"/>
+    <logger name="baseNoStates.visitor.GetAreaState" level="OFF"/>
+    <logger name="baseNoStates.visitor.GetProppedDoors" level="OFF"/>
+    <logger name="baseNoStates.visitor.GetDoorsWithSpace" level="OFF"/>
+    -->
+
+    <!-- Milestone 3: classes of the server added for the Flutter app -->
+    <!--
+    <logger name="baseNoStates" level="OFF"/>
+    <logger name="baseNoStates.visitor.GetAreaState" level="DEBUG"/>
+    <logger name="baseNoStates.visitor.GetProppedDoors" level="DEBUG"/>
+    <logger name="baseNoStates.visitor.GetDoorsWithSpace" level="DEBUG"/>
+    <logger name="baseNoStates.requests.RequestChildren" level="DEBUG"/>
+    <logger name="baseNoStates.requests.RequestDoors" level="DEBUG"/>
     -->
 
     <!-- EVERYTHING -->

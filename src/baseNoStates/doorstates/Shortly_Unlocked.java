@@ -24,12 +24,14 @@ public class Shortly_Unlocked extends DoorState {
       logger.info("Door {} closed!", super.door.getId());
     } else {
       logger.warn("Can't close door {} because it's already closed", super.door.getId());
+      refuseMinor("Door is already closed");
     }
   }
 
   @Override
   public void lock() {
     logger.warn("Can't lock door {} because it's shortly unlocked", super.door.getId());
+    refuse("Door is unlocked shortly");
   }
 
   @Override
@@ -39,16 +41,19 @@ public class Shortly_Unlocked extends DoorState {
       super.door.setClosed(false);
     } else {
       logger.warn("Can't open door {} because it's already opened", super.door.getId());
+      refuseMinor("Door is already open");
     }
   }
 
   @Override
   public void unlock() {
     logger.warn("Can't unlock door {} because it's shortly unlocked", super.door.getId());
+    refuse("Door is unlocked shortly");
   }
 
   @Override
   public void unlockShortly() {
     logger.warn("Can't unlock door {} because it's shortly unlocked", super.door.getId());
+    refuseMinor("Door is already unlocked shortly");
   }
 }
