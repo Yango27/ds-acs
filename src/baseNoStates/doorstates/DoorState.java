@@ -32,12 +32,10 @@ public abstract class DoorState {
   public abstract String returnState();
 
   // how important it is that an action couldn't be done, sent to the user interface
-  // serious: the door couldn't end as the user wanted (e.g. lock a propped door)
-  // minor: the door was already as the user wanted, the action was redundant (e.g. open an open door)
+  // serious: the door couldn't end as the user wanted
+  // minor: the door was already as the user wanted, the action was redundant, it's basically to inform
   public static final String SERIOUS = "serious";
   public static final String MINOR = "minor";
-
-  //we make the following distinction so the front end can display differently both
 
   // called by a state when it can't do an action, so that the reason reaches the answer of the
   // request (RequestReader.actionError) and the user interface can show why it wasn't done

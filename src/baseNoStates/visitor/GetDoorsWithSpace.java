@@ -16,12 +16,12 @@ import org.slf4j.LoggerFactory;
 // interface needs to navigate to the door and to show where it is
 public class GetDoorsWithSpace implements Visitor {
   private static final Logger logger = LoggerFactory.getLogger(GetDoorsWithSpace.class);
-  private final List<Door> doors = new ArrayList<>();
-  private final List<Space> spaces = new ArrayList<>(); // spaces.get(i) has doors.get(i)
+  private final List<Door> doors = new ArrayList<>(); //stores the doors of given area
+  private final List<Space> spaces = new ArrayList<>(); //stores spaces of given area
 
   @Override
   public void visitPartition(Partition partition) {
-    // the results of all the sub areas are accumulated in the same lists
+    // the results of all the sub areas are stored in the same lists
     for (Area area : partition.getAreas()) {
       area.acceptVisitor(this);
     }

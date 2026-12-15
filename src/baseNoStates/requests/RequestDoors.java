@@ -33,6 +33,8 @@ public class RequestDoors implements Request {
     return "RequestDoors{areaId=" + areaId + "}";
   }
 
+  //given an area id get all the doors and spaces of that area, also, the json
+  //contains the state of the door, and the spaces that are separated by the door
   @Override
   public void process() {
     Area area = DirectoryAreas.getInstance().findAreaById(areaId);

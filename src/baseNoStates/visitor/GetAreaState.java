@@ -8,8 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 // Visitor pattern, summarizes in a single label the state of all the doors inside an area.
-// Priority: propped > open > all locked / all unlocked / partial
-// unlocked_shortly counts as unlocked
+// Priority: propped > unlocked_shortly > open > all locked / all unlocked / partial
 public class GetAreaState implements Visitor {
   public static final String PROPPED = "propped";
   public static final String UNLOCKED_SHORTLY = "unlocked_shortly";
@@ -43,6 +42,9 @@ public class GetAreaState implements Visitor {
   }
 
   // priority: propped > unlocked_shortly > open > locked / unlocked / partial
+  // if any door is propped the label will be propped, same for unlocked_shortly and open
+  // (with that priority), and then, if every door is locked then the label will be all locked
+  // if they are all unlocked then will be all unlocked, otherwise, will be partial
   private static String computeState(Door[] doors) {
     if (doors == null || doors.length == 0) {
       return NO_DOORS;

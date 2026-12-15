@@ -44,6 +44,7 @@ public abstract class Area {
     acceptVisitor(visitor);
     Door[] doors = visitor.getResultDoors();
     int locked = 0;
+    //iterate the doors of that area to get how many are locked
     for (Door door : doors) {
       if (door.getStateName().equals(States.LOCKED)) {
         locked++;

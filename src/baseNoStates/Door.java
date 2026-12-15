@@ -75,6 +75,8 @@ public class Door {
     this.actionErrorLevel = actionErrorLevel;
   }
 
+  //used for setting the area that this door acces to and where it comes from
+  //(it is basically hardcoded)
   public void setFromTo(Area fromArea, Area toArea) {
     this.fromArea = fromArea;
     this.toArea = toArea;
@@ -121,6 +123,8 @@ public class Door {
         + "}";
   }
 
+  //shows id, state, if it's closed, and the spaces it comes from and it
+  //gets access to
   public JSONObject toJson() {
     JSONObject json = new JSONObject();
     json.put("id", id);
