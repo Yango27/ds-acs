@@ -72,7 +72,13 @@ public class WebServer {
         StringTokenizer parse = new StringTokenizer(input);
         // we get the HTTP method of the client
         String method = parse.nextToken().toUpperCase();
-        if (!method.equals("GET")) {
+        if (method.equals("OPTIONS")) {
+          // CORS preflight: before a request with extra headers, a browser asks if it may send
+          // it (the app sends ngrok-skip-browser-warning when the server is behind ngrok)
+          logger.info("CORS preflight : {}", input);
+          out.print(makePreflightAnswer());
+          out.flush();
+        } else if (!method.equals("GET")) {
           logger.info("501 Not Implemented : {} method.", method);
         } else {
           // what comes after "localhost:8080"
@@ -190,6 +196,17 @@ public class WebServer {
       // the remote resource..."
       answer += "\r\n"; // blank line between headers and content, very important !
       return answer;
+    }
+
+    // answer to a CORS preflight (OPTIONS): any page may make GET requests with the header
+    // ngrok-skip-browser-warning. The browser remembers it for 1 day for each URL
+    private String makePreflightAnswer() {
+      return "HTTP/1.0 204 No Content\r\n"
+          + "Access-Control-Allow-Origin: *\r\n"
+          + "Access-Control-Allow-Methods: GET, OPTIONS\r\n"
+          + "Access-Control-Allow-Headers: ngrok-skip-browser-warning\r\n"
+          + "Access-Control-Max-Age: 86400\r\n"
+          + "\r\n";
     }
 
     private String makeJsonAnswer(Request request) {

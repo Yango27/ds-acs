@@ -290,9 +290,46 @@ package visitor {
             + getResultSpaces() : Space[]
         }
 
+        class GetAreaState {
+            + {static} PROPPED : String
+            + {static} UNLOCKED_SHORTLY : String
+            + {static} OPEN : String
+            + {static} LOCKED : String
+            + {static} UNLOCKED : String
+            + {static} PARTIAL : String
+            + {static} NO_DOORS : String
+            - resultState : String
+            + visitPartition(partition : Partition) : void
+            + visitSpace(space : Space) : void
+            + getResultState() : String
+            - {static} computeState(doors : Door[]) : String
+        }
+
+        class GetDoorsWithSpace {
+            - doors : List<Door>
+            - spaces : List<Space>
+            + visitPartition(partition : Partition) : void
+            + visitSpace(space : Space) : void
+            + getDoors() : List<Door>
+            + getSpaces() : List<Space>
+            + {static} doorToJson(door : Door, space : Space) : JSONObject
+            + getResultJson() : JSONArray
+        }
+
+        class GetProppedDoors {
+            + visitPartition(partition : Partition) : void
+            + visitSpace(space : Space) : void
+            + getResultJson() : JSONArray
+        }
+
         GetAreaById ..|> Visitor
         GetDoorsGivingAccess ..|> Visitor
         GetSpaces ..|> Visitor
+        GetAreaState ..|> Visitor
+        GetDoorsWithSpace ..|> Visitor
+        GetProppedDoors ..|> Visitor
+        GetAreaState *-- "1" GetDoorsGivingAccess : doorsVisitor
+        GetProppedDoors *-- "1" GetDoorsWithSpace : doorsVisitor
 }
 
 @enduml
